@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Triple H — Premium Web Development</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #060a0e;
+            --bg-surface: #0c1218;
+            --bg-card: #111a23;
+            --fg: #e8eff6;
+            --fg-muted: #7a8fa3;
+            --accent: #00e09e;
+            --accent-dim: rgba(0,224,158,0.12);
+            --accent-glow: rgba(0,224,158,0.25);
+            --warm: #ff6b35;
+            --warm-dim: rgba(255,107,53,0.12);
+            --border: rgba(0,224,158,0.1);
+            --border-strong: rgba(0,224,158,0.25);
+            --glass: rgba(12,18,24,0.8);
+        }
+        *{margin:0;padding:0;box-sizing:border-box;}
+        html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--accent) var(--bg);}
+        body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--fg);overflow-x:hidden;}
+        h1,h2,h3,h4,h5{font-family:'Syne',sans-serif;}
+
+        /* Nav */
+        nav{position:fixed;top:0;left:0;right:0;z-index:200;backdrop-filter:blur(24px);background:rgba(6,10,14,0.6);border-bottom:1px solid var(--border);transition:all .4s ease;}
+        nav.scrolled{background:rgba(6,10,14,0.95);box-shadow:0 4px 40px rgba(0,0,0,0.4);}
+        .nav-link{position:relative;color:var(--fg-muted);font-weight:500;font-size:.9rem;letter-spacing:.3px;transition:color .3s;}
+        .nav-link:hover,.nav-link.active{color:var(--accent);}
+        .nav-link::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:var(--accent);transition:width .3s;}
+        .nav-link:hover::after,.nav-link.active::after{width:100%;}
+
+        /* Logo */
+        .logo-text{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;background:linear-gradient(135deg,var(--accent),#00b87a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-0.5px;}
+        .logo-dot{color:var(--warm);-webkit-text-fill-color:var(--warm);}
+
+        /* Hero */
+        #hero-canvas{position:absolute;inset:0;z-index:0;}
+        .hero-tag{display:inline-flex;align-items:center;gap:8px;padding:8px 20px;border-radius:100px;border:1px solid var(--border-strong);background:var(--accent-dim);font-size:.8rem;color:var(--accent);font-weight:600;letter-spacing:1px;text-transform:uppercase;}
+        .hero-title{font-size:clamp(2.8rem,7vw,5.5rem);font-weight:800;line-height:1.05;letter-spacing:-2px;}
+        .hero-title .accent-word{background:linear-gradient(135deg,var(--accent),#00ffa3);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+        .hero-sub{font-size:clamp(1rem,2vw,1.25rem);color:var(--fg-muted);line-height:1.7;max-width:560px;}
+
+        /* Buttons */
+        .btn-primary{display:inline-flex;align-items:center;gap:10px;padding:16px 36px;background:linear-gradient(135deg,var(--accent),#00c98a);color:var(--bg);font-weight:700;font-size:1rem;border-radius:14px;border:none;cursor:pointer;transition:all .3s;text-decoration:none;font-family:'Space Grotesk',sans-serif;}
+        .btn-primary:hover{transform:translateY(-3px);box-shadow:0 16px 48px var(--accent-glow);}
+        .btn-secondary{display:inline-flex;align-items:center;gap:10px;padding:16px 36px;background:transparent;color:var(--fg);font-weight:600;font-size:1rem;border-radius:14px;border:1px solid var(--border-strong);cursor:pointer;transition:all .3s;text-decoration:none;font-family:'Space Grotesk',sans-serif;}
+        .btn-secondary:hover{border-color:var(--accent);background:var(--accent-dim);transform:translateY(-3px);}
+        .btn-whatsapp{display:inline-flex;align-items:center;gap:10px;padding:14px 28px;background:#25d366;color:#fff;font-weight:700;border-radius:12px;border:none;cursor:pointer;transition:all .3s;text-decoration:none;font-family:'Space Grotesk',sans-serif;}
+        .btn-whatsapp:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(37,211,102,0.3);}
+
+        /* Section */
+        .sec-label{font-size:.7rem;letter-spacing:5px;text-transform:uppercase;color:var(--accent);font-weight:700;}
+        .sec-title{font-size:clamp(2rem,4.5vw,3.2rem);font-weight:800;letter-spacing:-1px;line-height:1.1;}
+
+        /* Service cards */
+        .service-card{background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:36px 28px;transition:all .4s cubic-bezier(.25,.46,.45,.94);position:relative;overflow:hidden;}
+        .service-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0;transition:opacity .4s;}
+        .service-card:hover{transform:translateY(-8px);border-color:var(--border-strong);box-shadow:0 24px 64px rgba(0,224,158,0.06);}
+        .service-card:hover::before{opacity:1;}
+        .service-icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:20px;}
+
+        /* Plan cards */
+        .plan-card{background:var(--bg-card);border:1px solid var(--border);border-radius:24px;padding:40px 32px;transition:all .4s ease;position:relative;overflow:hidden;}
+        .plan-card.featured{border-color:var(--accent);box-shadow:0 0 60px var(--accent-dim);}
+        .plan-card.featured::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),#00ffa3,var(--accent));}
+        .plan-badge{position:absolute;top:20px;right:20px;padding:5px 14px;border-radius:100px;background:var(--accent);color:var(--bg);font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+        .plan-price{font-family:'Syne',sans-serif;font-size:2.8rem;font-weight:800;line-height:1;}
+        .plan-feature{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:.92rem;color:var(--fg-muted);}
+        .plan-feature i{color:var(--accent);font-size:.75rem;flex-shrink:0;}
+
+        /* 3D viewer */
+        .viewer-wrap{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--border);background:radial-gradient(ellipse at center,rgba(0,224,158,0.03),transparent 70%);}
+        .viewer-wrap canvas{width:100%!important;height:100%!important;cursor:grab;display:block;}
+        .viewer-wrap canvas:active{cursor:grabbing;}
+        .viewer-hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:var(--glass);padding:5px 16px;border-radius:100px;font-size:.72rem;color:var(--fg-muted);backdrop-filter:blur(12px);border:1px solid var(--border);pointer-events:none;}
+
+        /* Testimonial */
+        .testi-card{background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:32px;transition:all .3s;}
+        .testi-card:hover{border-color:var(--border-strong);transform:translateY(-4px);}
+        .stars{color:var(--warm);font-size:.85rem;letter-spacing:2px;}
+
+        /* Review form */
+        .review-input{width:100%;padding:14px 18px;background:var(--bg-surface);border:1px solid var(--border);border-radius:12px;color:var(--fg);font-family:'Space Grotesk',sans-serif;font-size:.95rem;transition:border-color .3s;outline:none;}
+        .review-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim);}
+        .review-input::placeholder{color:var(--fg-muted);}
+        textarea.review-input{resize:vertical;min-height:120px;}
+        .star-rating{display:flex;gap:6px;}
+        .star-rating i{font-size:1.6rem;color:var(--fg-muted);cursor:pointer;transition:all .2s;}
+        .star-rating i.active{color:var(--warm);transform:scale(1.1);}
+        .star-rating i:hover{color:var(--warm);transform:scale(1.15);}
+
+        /* Stat */
+        .stat-card{text-align:center;padding:32px 20px;background:var(--bg-card);border:1px solid var(--border);border-radius:16px;transition:all .3s;}
+        .stat-card:hover{border-color:var(--border-strong);}
+        .stat-num{font-family:'Syne',sans-serif;font-size:clamp(2.2rem,4vw,3.2rem);font-weight:800;color:var(--accent);line-height:1;}
+
+        /* CTA */
+        .cta-box{background:linear-gradient(135deg,var(--bg-card),rgba(0,224,158,0.05));border:1px solid var(--border-strong);border-radius:28px;position:relative;overflow:hidden;}
+        .cta-box::before{content:'';position:absolute;top:-40%;right:-15%;width:500px;height:500px;background:radial-gradient(circle,rgba(0,224,158,0.06),transparent 65%);pointer-events:none;}
+
+        /* Floating WhatsApp */
+        .wa-float{position:fixed;bottom:28px;right:28px;z-index:300;width:60px;height:60px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.7rem;cursor:pointer;box-shadow:0 8px 30px rgba(37,211,102,0.4);transition:all .3s;text-decoration:none;}
+        .wa-float:hover{transform:scale(1.1);box-shadow:0 12px 40px rgba(37,211,102,0.5);}
+
+        /* Toast */
+        .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(150%);background:var(--bg-card);border:1px solid var(--accent);color:var(--fg);padding:16px 28px;border-radius:14px;backdrop-filter:blur(20px);z-index:999;transition:transform .4s ease;font-weight:600;white-space:nowrap;}
+        .toast.show{transform:translateX(-50%) translateY(0);}
+
+        /* User reviews container */
+        .user-reviews{max-height:500px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--accent) var(--bg-card);}
+
+        /* Reveal */
+        .reveal{opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .7s ease;}
+        .reveal.visible{opacity:1;transform:translateY(0);}
+
+        /* Mobile */
+        .mobile-menu{display:none;position:fixed;inset:0;background:rgba(6,10,14,0.98);z-index:250;flex-direction:column;align-items:center;justify-content:center;gap:28px;backdrop-filter:blur(20px);}
+        .mobile-menu.open{display:flex;}
+        .mobile-menu .nav-link{font-size:1.4rem;}
+
+        @media(max-width:768px){
+            .desktop-nav{display:none!important;}
+            .mobile-toggle{display:flex!important;}
+        }
+        @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
+    </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav id="mainNav" role="navigation" aria-label="Main navigation">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+        <a href="#hero" class="flex items-center gap-2">
+            <div style="width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#00c98a);display:flex;align-items:center;justify-content:center;">
+                <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;color:var(--bg);">H</span>
+            </div>
+            <span class="logo-text">tripleh<span class="logo-dot">.a</span></span>
+        </a>
+        <div class="desktop-nav flex items-center gap-8">
+            <a href="#hero" class="nav-link active">Home</a>
+            <a href="#services" class="nav-link">Services</a>
+            <a href="#portfolio" class="nav-link">Portfolio</a>
+            <a href="#plans" class="nav-link">Plans</a>
+            <a href="#reviews" class="nav-link">Reviews</a>
+            <a href="#contact" class="nav-link">Contact</a>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="#contact" class="btn-primary hidden md:inline-flex" style="padding:10px 24px;font-size:.9rem;border-radius:10px;">Get a Quote</a>
+            <button class="mobile-toggle hidden items-center justify-center w-10 h-10 rounded-lg" style="background:var(--bg-card);border:1px solid var(--border);color:var(--fg);cursor:pointer;" onclick="toggleMobile()" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+        </div>
+    </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+    <button onclick="toggleMobile()" style="position:absolute;top:24px;right:24px;background:none;border:none;color:var(--fg);font-size:1.5rem;cursor:pointer;" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    <a href="#hero" class="nav-link" onclick="toggleMobile()">Home</a>
+    <a href="#services" class="nav-link" onclick="toggleMobile()">Services</a>
+    <a href="#portfolio" class="nav-link" onclick="toggleMobile()">Portfolio</a>
+    <a href="#plans" class="nav-link" onclick="toggleMobile()">Plans</a>
+    <a href="#reviews" class="nav-link" onclick="toggleMobile()">Reviews</a>
+    <a href="#contact" class="nav-link" onclick="toggleMobile()">Contact</a>
+</div>
+
+<!-- Hero -->
+<section id="hero" class="relative min-h-screen flex items-center overflow-hidden">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 40% 50%,transparent 15%,var(--bg) 70%);z-index:1;" aria-hidden="true"></div>
+    <div style="position:absolute;bottom:0;left:0;right:0;height:200px;background:linear-gradient(to top,var(--bg),transparent);z-index:1;" aria-hidden="true"></div>
+    <div class="relative z-10 max-w-7xl mx-auto px-6 py-32">
+        <div class="max-w-3xl">
+            <div class="hero-tag mb-8">
+                <span style="width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;"></span>
+                Available for New Projects
+            </div>
+            <h1 class="hero-title mb-6">
+                We Build<br><span class="accent-word">Digital Experiences</span><br>That Convert
+            </h1>
+            <p class="hero-sub mb-10">
+                High-performance websites engineered for speed, designed for impact, and optimized to turn visitors into customers. No templates. No shortcuts. Just results.
+            </p>
+            <div class="flex flex-wrap gap-4">
+                <a href="#plans" class="btn-primary"><i class="fa-solid fa-rocket"></i> View Plans</a>
+                <a href="#portfolio" class="btn-secondary"><i class="fa-solid fa-eye"></i> See Portfolio</a>
+            </div>
+            <div class="flex items-center gap-8 mt-12" style="color:var(--fg-muted);font-size:.85rem;">
+                <div class="flex items-center gap-2"><i class="fa-solid fa-bolt" style="color:var(--accent);"></i> 99 PageSpeed Score</div>
+                <div class="flex items-center gap-2"><i class="fa-solid fa-shield-halved" style="color:var(--accent);"></i> SSL Secured</div>
+                <div class="flex items-center gap-2"><i class="fa-solid fa-mobile-screen" style="color:var(--accent);"></i> Fully Responsive</div>
+            </div>
+        </div>
+    </div>
+    <style>@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}</style>
+</section>
+
+<!-- Stats -->
+<section class="py-16 px-6" style="background:var(--bg-surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <div class="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div class="stat-card reveal"><div class="stat-num" data-target="150">0</div><p class="mt-2" style="color:var(--fg-muted);font-size:.9rem;font-weight:500;">Projects Delivered</p></div>
+        <div class="stat-card reveal"><div class="stat-num" data-target="98">0</div><p class="mt-2" style="color:var(--fg-muted);font-size:.9rem;font-weight:500;">Client Satisfaction %</p></div>
+        <div class="stat-card reveal"><div class="stat-num" data-target="5">0</div><p class="mt-2" style="color:var(--fg-muted);font-size:.9rem;font-weight:500;">Years Experience</p></div>
+        <div class="stat-card reveal"><div class="stat-num" data-target="24">0</div><p class="mt-2" style="color:var(--fg-muted);font-size:.9rem;font-weight:500;">Hour Support</p></div>
+    </div>
+</section>
+
+<!-- Services -->
+<section id="services" class="py-24 px-6">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-16 reveal">
+            <p class="sec-label mb-3">What We Do</p>
+            <h2 class="sec-title">End-to-End Web Solutions</h2>
+            <p class="mt-4 max-w-xl mx-auto" style="color:var(--fg-muted);">From concept to deployment, we handle every pixel and every line of code.</p>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="service-card reveal">
+                <div class="service-icon" style="background:var(--accent-dim);color:var(--accent);"><i class="fa-solid fa-pen-nib"></i></div>
+                <h3 class="text-xl font-bold mb-3">Custom UI/UX Design</h3>
+                <p style="color:var(--fg-muted);font-size:.92rem;line-height:1.7;">Pixel-perfect interfaces designed in Figma, built with accessibility in mind, and optimized for conversion at every touchpoint.</p>
+            </div>
+            <div class="service-card reveal">
+                <div class="service-icon" style="background:var(--warm-dim);color:var(--warm);"><i class="fa-solid fa-code"></i></div>
+                <h3 class="text-xl font-bold mb-3">Frontend Development</h3>
+                <p style="color:var(--fg-muted);font-size:.92rem;line-height:1.7;">React, Next.js, Vue — we write clean, component-based code that scores 95+ on Lighthouse and scales with your business.</p>
+            </div>
+            <div class="service-card reveal">
+                <div class="service-icon" style="background:var(--accent-dim);color:var(--accent);"><i class="fa-solid fa-server"></i></div>
+                <h3 class="text-xl font-bold mb-3">Backend & APIs</h3>
+                <p style="color:var(--fg-muted);font-size:.92rem;line-height:1.7;">Node.js, Python, or PHP backends with REST/GraphQL APIs, database architecture, and authentication systems built for security.</p>
+            </div>
+            <div class="service-card reveal">
+                <div class="service-icon" style="background:var(--warm-dim);color:var(--warm);"><i class="fa-solid fa-cart-shopping"></i></div>
+                <h3 class="text-xl font-bold mb-3">E-Commerce</h3>
+                <p style="color:var(--fg-muted);font-size:.92rem;line-height:1.7;">Shopify, WooCommerce, or fully custom stores with payment integration, inventory management, and checkout optimization.</p>
+            </div>
+            <div class="service-card reveal">
+                <div class="service-icon" style="background:var(--accent-dim);color:var(--accent);"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+                <h3 class="text-xl font-bold mb-3">SEO Optimization</h3>
+                <p style="color:var(--fg-muted);font-size:.92rem;line-height:1.7;">Technical SEO, structured data, meta optimization, and performance tuning that gets your site ranking on the first page.</p>
+            </div>
+            <div class="service-card reveal">
+                <div class="service-icon" style="background:var(--warm-dim);color:var(--warm);"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <h3 class="text-xl font-bold mb-3">Animations & 3D</h3>
+                <p style="color:var(--fg-muted);font-size:.92rem;line-height:1.7;">GSAP, Three.js, and WebGL experiences that create memorable interactions and set your brand apart from competitors.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Portfolio 3D -->
+<section id="portfolio" class="py-24 px-6" style="background:var(--bg-surface);">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-16 reveal">
+            <p class="sec-label mb-3">Our Work</p>
+            <h2 class="sec-title">Interactive 3D Portfolio</h2>
+            <p class="mt-4 max-w-xl mx-auto" style="color:var(--fg-muted);">Explore our web development showcase in 3D. Drag to rotate, scroll to zoom.</p>
+        </div>
+        <div class="reveal">
+            <div class="viewer-wrap" style="height:550px;" id="portfolioViewer">
+                <canvas id="portfolio-canvas"></canvas>
+                <div class="viewer-hint"><i class="fa-solid fa-arrows-rotate mr-1"></i> Drag to rotate — Scroll to zoom</div>
+            </div>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-10 reveal">
+            <div class="p-5 rounded-2xl" style="background:var(--bg-card);border:1px solid var(--border);">
+                <h4 class="font-bold mb-1" style="color:var(--accent);">E-Commerce Store</h4>
+                <p class="text-sm" style="color:var(--fg-muted);">Custom Shopify theme with 3D product views. 40% conversion increase.</p>
+            </div>
+            <div class="p-5 rounded-2xl" style="background:var(--bg-card);border:1px solid var(--border);">
+                <h4 class="font-bold mb-1" style="color:var(--warm);">SaaS Dashboard</h4>
+                <p class="text-sm" style="color:var(--fg-muted);">React + Node.js analytics platform with real-time data visualization.</p>
+            </div>
+            <div class="p-5 rounded-2xl" style="background:var(--bg-card);border:1px solid var(--border);">
+                <h4 class="font-bold mb-1" style="color:var(--accent);">Restaurant Chain</h4>
+                <p class="text-sm" style="color:var(--fg-muted);">Multi-location WordPress site with online ordering. 12 locations served.</p>
+            </div>
+            <div class="p-5 rounded-2xl" style="background:var(--bg-card);border:1px solid var(--border);">
+                <h4 class="font-bold mb-1" style="color:var(--warm);">Real Estate Portal</h4>
+                <p class="text-sm" style="color:var(--fg-muted);">Property listing platform with map search, filters, and CRM integration.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Plans -->
+<section id="plans" class="py-24 px-6">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-16 reveal">
+            <p class="sec-label mb-3">Pricing</p>
+            <h2 class="sec-title">Three Plans. Zero Surprises.</h2>
+            <p class="mt-4 max-w-xl mx-auto" style="color:var(--fg-muted);">Transparent pricing with everything included. No hidden fees, no hourly billing guesswork.</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-8 items-start">
+            <!-- Starter -->
+            <div class="plan-card reveal">
+                <div style="color:var(--fg-muted);font-size:.8rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Starter</div>
+                <h3 class="text-2xl font-bold mb-1">Landing Page</h3>
+                <p class="text-sm mb-6" style="color:var(--fg-muted);">Perfect for startups and product launches</p>
+                <div class="flex items-baseline gap-1 mb-8">
+                    <span class="plan-price" style="color:var(--fg);">$299</span>
+                    <span style="color:var(--fg-muted);font-size:.9rem;">/one-time</span>
+                </div>
+                <div class="space-y-2 mb-8">
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> Single-page responsive design</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> Custom color scheme & branding</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> Contact form with email integration</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> Mobile-first development</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> Basic SEO meta tags</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> 95+ PageSpeed score</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> 2 rounds of revisions</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> 7-day delivery</div>
+                    <div class="plan-feature" style="color:var(--fg-muted);opacity:.4;"><i class="fa-solid fa-xmark" style="color:var(--fg-muted);"></i> CMS / Blog system</div>
+                    <div class="plan-feature" style="color:var(--fg-muted);opacity:.4;"><i class="fa-solid fa-xmark" style="color:var(--fg-muted);"></i> E-Commerce functionality</div>
+                </div>
+                <a href="https://wa.me/923010710527?text=Hi%20Triple%20H!%20I'm%20interested%20in%20the%20Landing%20Page%20plan%20($299)." target="_blank" class="btn-secondary w-full justify-center" style="font-size:.9rem;padding:14px 20px;">
+                    <i class="fa-brands fa-whatsapp"></i> Get Started
+                </a>
+            </div>
+            <!-- Professional -->
+            <div class="plan-card featured reveal">
+                <div class="plan-badge">Most Popular</div>
+                <div style="color:var(--accent);font-size:.8rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Professional</div>
+                <h3 class="text-2xl font-bold mb-1">Business Website</h3>
+                <p class="text-sm mb-6" style="color:var(--fg-muted);">For growing businesses that need a full web presence</p>
+                <div class="flex items-baseline gap-1 mb-8">
+                    <span class="plan-price" style="color:var(--accent);">$799</span>
+                    <span style="color:var(--fg-muted);font-size:.9rem;">/one-time</span>
+                </div>
+                <div class="space-y-2 mb-8">
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> Up to 7 custom pages</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> CMS integration (WordPress/Strapi)</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> Blog system with categories</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> Advanced SEO & schema markup</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> Google Analytics & Search Console</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> Social media integration</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> SSL certificate & security hardening</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> 5 rounds of revisions</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> 14-day delivery</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> 30 days free support</div>
+                </div>
+                <a href="https://wa.me/923010710527?text=Hi%20Triple%20H!%20I'm%20interested%20in%20the%20Business%20Website%20plan%20($799)." target="_blank" class="btn-primary w-full justify-center" style="font-size:.9rem;padding:14px 20px;">
+                    <i class="fa-brands fa-whatsapp"></i> Get Started
+                </a>
+            </div>
+            <!-- Enterprise -->
+            <div class="plan-card reveal">
+                <div style="color:var(--warm);font-size:.8rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Enterprise</div>
+                <h3 class="text-2xl font-bold mb-1">Full-Stack Web App</h3>
+                <p class="text-sm mb-6" style="color:var(--fg-muted);">Custom web applications with advanced functionality</p>
+                <div class="flex items-baseline gap-1 mb-8">
+                    <span class="plan-price" style="color:var(--fg);">$1,999</span>
+                    <span style="color:var(--fg-muted);font-size:.9rem;">/one-time</span>
+                </div>
+                <div class="space-y-2 mb-8">
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> Unlimited pages & features</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> Custom backend & database</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> User authentication & roles</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> E-Commerce with payment gateway</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> Admin dashboard & analytics</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> API development & third-party integrations</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> Real-time features (chat, notifications)</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> Unlimited revisions</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> 30-day delivery</div>
+                    <div class="plan-feature"><i class="fa-solid fa-check"></i> 90 days free support & maintenance</div>
+                </div>
+                <a href="https://wa.me/923010710527?text=Hi%20Triple%20H!%20I'm%20interested%20in%20the%20Full-Stack%20Web%20App%20plan%20($1,999)." target="_blank" class="btn-secondary w-full justify-center" style="font-size:.9rem;padding:14px 20px;">
+                    <i class="fa-brands fa-whatsapp"></i> Get Started
+                </a>
+            </div>
+        </div>
+        <p class="text-center mt-8 text-sm" style="color:var(--fg-muted);">All plans include source code ownership, deployment, and documentation. Need something custom? <a href="#contact" style="color:var(--accent);text-decoration:underline;">Let's talk.</a></p>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section id="testimonials" class="py-24 px-6" style="background:var(--bg-surface);">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-16 reveal">
+            <p class="sec-label mb-3">Testimonials</p>
+            <h2 class="sec-title">What Clients Say</h2>
+        </div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="testi-card reveal">
+                <div class="stars mb-4"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                <p class="mb-6" style="color:var(--fg-muted);line-height:1.7;font-size:.95rem;">"Triple H completely transformed our online presence. Our new website loads in under 2 seconds and our lead generation jumped 65% in the first month. Absolutely worth every penny."</p>
+                <div class="flex items-center gap-3">
+                    <img src="https://picsum.photos/seed/sarah-ceo/80/80.jpg" alt="Sarah Mitchell" style="width:44px;height:44px;border-radius:12px;object-fit:cover;">
+                    <div><p class="font-bold text-sm">Sarah Mitchell</p><p class="text-xs" style="color:var(--fg-muted);">CEO, BrightPath Solutions</p></div>
+                </div>
+            </div>
+            <div class="testi-card reveal">
+                <div class="stars mb-4"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                <p class="mb-6" style="color:var(--fg-muted);line-height:1.7;font-size:.95rem;">"We needed a complex booking system with real-time availability and payment processing. Triple H delivered a flawless solution that handles 500+ bookings daily without a hitch."</p>
+                <div class="flex items-center gap-3">
+                    <img src="https://picsum.photos/seed/james-founder/80/80.jpg" alt="James Rodriguez" style="width:44px;height:44px;border-radius:12px;object-fit:cover;">
+                    <div><p class="font-bold text-sm">James Rodriguez</p><p class="text-xs" style="color:var(--fg-muted);">Founder, UrbanStay Co.</p></div>
+                </div>
+            </div>
+            <div class="testi-card reveal">
+                <div class="stars mb-4"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                <p class="mb-6" style="color:var(--fg-muted);line-height:1.7;font-size:.95rem;">"The attention to detail is insane. Every animation, every hover state, every micro-interaction is polished. Our website now feels like a premium product, which is exactly what we needed."</p>
+                <div class="flex items-center gap-3">
+                    <img src="https://picsum.photos/seed/aisha-design/80/80.jpg" alt="Aisha Khan" style="width:44px;height:44px;border-radius:12px;object-fit:cover;">
+                    <div><p class="font-bold text-sm">Aisha Khan</p><p class="text-xs" style="color:var(--fg-muted);">Creative Director, Noor Studio</p></div>
+                </div>
+            </div>
+            <div class="testi-card reveal">
+                <div class="stars mb-4"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div>
+                <p class="mb-6" style="color:var(--fg-muted);line-height:1.7;font-size:.95rem;">"Working with Triple H was seamless from start to finish. They understood our vision immediately and delivered ahead of schedule. The post-launch support has been outstanding too."</p>
+                <div class="flex items-center gap-3">
+                    <img src="https://picsum.photos/seed/daniel-cto/80/80.jpg" alt="Daniel Chen" style="width:44px;height:44px;border-radius:12px;object-fit:cover;">
+                    <div><p class="font-bold text-sm">Daniel Chen</p><p class="text-xs" style="color:var(--fg-muted);">CTO, DataPulse Analytics</p></div>
+                </div>
+            </div>
+            <div class="testi-card reveal">
+                <div class="stars mb-4"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                <p class="mb-6" style="color:var(--fg-muted);line-height:1.7;font-size:.95rem;">"We went from a slow WordPress site to a blazing-fast Next.js application. Our Google rankings improved dramatically and bounce rate dropped by 45%. Best investment we ever made."</p>
+                <div class="flex items-center gap-3">
+                    <img src="https://picsum.photos/seed/rachel-marketing/80/80.jpg" alt="Rachel Foster" style="width:44px;height:44px;border-radius:12px;object-fit:cover;">
+                    <div><p class="font-bold text-sm">Rachel Foster</p><p class="text-xs" style="color:var(--fg-muted);">Marketing Director, GreenLeaf Co.</p></div>
+                </div>
+            </div>
+            <div class="testi-card reveal">
+                <div class="stars mb-4"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                <p class="mb-6" style="color:var(--fg-muted);line-height:1.7;font-size:.95rem;">"Triple H built our entire e-commerce platform from scratch — product management, payments, inventory, the works. Sales exceeded our projections by 30% in quarter one. Incredible work."</p>
+                <div class="flex items-center gap-3">
+                    <img src="https://picsum.photos/seed/marcus-owner/80/80.jpg" alt="Marcus Webb" style="width:44px;height:44px;border-radius:12px;object-fit:cover;">
+                    <div><p class="font-bold text-sm">Marcus Webb</p><p class="text-xs" style="color:var(--fg-muted);">Owner, Ironclad Fitness</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Reviews Section -->
+<section id="reviews" class="py-24 px-6">
+    <div class="max-w-7xl mx-auto">
+        <div class="grid lg:grid-cols-2 gap-12">
+            <!-- Write Review -->
+            <div class="reveal">
+                <p class="sec-label mb-3">Your Turn</p>
+                <h2 class="sec-title mb-6">Share Your Experience</h2>
+                <p class="mb-8" style="color:var(--fg-muted);">Worked with us before? We value your feedback. Rate our service and tell us how we did.</p>
+                <form id="reviewForm" class="space-y-5" onsubmit="submitReview(event)">
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Your Name</label>
+                        <input type="text" class="review-input" id="reviewName" placeholder="Enter your full name" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Email (optional)</label>
+                        <input type="email" class="review-input" id="reviewEmail" placeholder="your@email.com">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Rating</label>
+                        <div class="star-rating" id="starRating">
+                            <i class="fa-regular fa-star" data-val="1"></i>
+                            <i class="fa-regular fa-star" data-val="2"></i>
+                            <i class="fa-regular fa-star" data-val="3"></i>
+                            <i class="fa-regular fa-star" data-val="4"></i>
+                            <i class="fa-regular fa-star" data-val="5"></i>
+                        </div>
+                        <input type="hidden" id="ratingValue" value="0">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Your Review</label>
+                        <textarea class="review-input" id="reviewText" placeholder="Tell us about your experience working with Triple H..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary w-full justify-center"><i class="fa-solid fa-paper-plane"></i> Submit Review</button>
+                </form>
+            </div>
+            <!-- Display Reviews -->
+            <div class="reveal">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-bold">Client Reviews</h3>
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl font-bold" style="color:var(--accent);" id="avgRating">4.9</span>
+                        <div>
+                            <div class="stars text-xs" id="avgStars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                            <p class="text-xs" style="color:var(--fg-muted);" id="totalReviews">6 reviews</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="user-reviews space-y-4" id="reviewsList">
+                    <!-- Pre-filled testimonials rendered as reviews -->
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Tech Stack 3D -->
+<section id="tech" class="py-24 px-6" style="background:var(--bg-surface);">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-16 reveal">
+            <p class="sec-label mb-3">Tech Stack</p>
+            <h2 class="sec-title">Tools We Master</h2>
+        </div>
+        <div class="reveal">
+            <div class="viewer-wrap" style="height:400px;" id="techViewer">
+                <canvas id="tech-canvas"></canvas>
+                <div class="viewer-hint"><i class="fa-solid fa-arrows-rotate mr-1"></i> Drag to explore our tech universe</div>
+            </div>
+        </div>
+        <div class="flex flex-wrap justify-center gap-4 mt-10 reveal">
+            <span class="px-5 py-2 rounded-full text-sm font-semibold" style="background:var(--bg-card);border:1px solid var(--border);color:var(--fg);">React</span>
+            <span class="px-5 py-2 rounded-full text-sm font-semibold" style="background:var(--bg-card);border:1px solid var(--border);color:var(--fg);">Next.js</span>
+            <span class="px-5 py-2 rounded-full text-sm font-semibold" style="background:var(--bg-card);border:1px solid var(--border);color:var(--fg);">Vue.js</span>
+            <span class="px-5 py-2 rounded-full text-sm font-semibold" style="background:var(--bg-card);border:1px solid var(--border);color:var(--fg);">Node.js</span>
+            <span class="px-5 py-2 rounded-full text-sm font-semibold" style="background:var(--bg-card);border:1px solid var(--border);color:var(--fg);">Python</span>
+            <span class="px-5 py-2 rounded-full text-sm font-semibold" style="background:var(--bg-card);border:1px solid var(--border);color:var(--fg);">WordPress</span>
+            <span class="px-5 py-2 rounded-full text-sm font-semibold" style="background:var(--bg-card);border:1px solid var(--border);color:var(--fg);">Shopify</span>
+            <span class="px-5 py-2 rounded-full text-sm font-semibold" style="background:var(--bg-card);border:1px solid var(--border);color:var(--fg);">Three.js</span>
+            <span class="px-5 py-2 rounded-full text-sm font-semibold" style="background:var(--bg-card);border:1px solid var(--border);color:var(--fg);">Figma</span>
+            <span class="px-5 py-2 rounded-full text-sm font-semibold" style="background:var(--bg-card);border:1px solid var(--border);color:var(--fg);">MongoDB</span>
+            <span class="px-5 py-2 rounded-full text-sm font-semibold" style="background:var(--bg-card);border:1px solid var(--border);color:var(--fg);">PostgreSQL</span>
+            <span class="px-5 py-2 rounded-full text-sm font-semibold" style="background:var(--bg-card);border:1px solid var(--border);color:var(--fg);">AWS</span>
+        </div>
+    </div>
+</section>
+
+<!-- Contact -->
+<section id="contact" class="py-24 px-6">
+    <div class="max-w-7xl mx-auto">
+        <div class="cta-box p-12 md:p-16 reveal">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <p class="sec-label mb-3">Get In Touch</p>
+                    <h2 class="sec-title mb-6">Ready to Build<br>Something Great?</h2>
+                    <p class="mb-8" style="color:var(--fg-muted);max-width:440px;line-height:1.7;">Whether you have a clear vision or just a rough idea, we'll help you shape it into a high-performance website that drives real business results.</p>
+                    <div class="space-y-5">
+                        <a href="mailto:hammadabbas572@gmail.com" class="flex items-center gap-4 group" style="text-decoration:none;">
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style="background:var(--accent-dim);color:var(--accent);transition:all .3s;">
+                                <i class="fa-solid fa-envelope"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs" style="color:var(--fg-muted);">Email Us</p>
+                                <p class="font-semibold group-hover:text-[var(--accent)] transition-colors">hammadabbas572@gmail.com</p>
+                            </div>
+                        </a>
+                        <a href="https://wa.me/923010710527" target="_blank" class="flex items-center gap-4 group" style="text-decoration:none;">
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(37,211,102,0.12);color:#25d366;transition:all .3s;">
+                                <i class="fa-brands fa-whatsapp text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs" style="color:var(--fg-muted);">WhatsApp</p>
+                                <p class="font-semibold group-hover:text-[#25d366] transition-colors">0301-0710527</p>
+                            </div>
+                        </a>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style="background:var(--warm-dim);color:var(--warm);">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs" style="color:var(--fg-muted);">Response Time</p>
+                                <p class="font-semibold">Under 2 hours</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <form id="contactForm" onsubmit="submitContact(event)" class="space-y-4">
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Name</label>
+                                <input type="text" class="review-input" id="contactName" placeholder="Your name" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Phone</label>
+                                <input type="tel" class="review-input" id="contactPhone" placeholder="Your phone number">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">Email</label>
+                            <input type="email" class="review-input" id="contactEmail" placeholder="your@email.com" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">Budget Range</label>
+                            <select class="review-input" id="contactBudget" style="cursor:pointer;">
+                                <option value="">Select your budget</option>
+                                <option value="$200 - $500">$200 - $500</option>
+                                <option value="$500 - $1,000">$500 - $1,000</option>
+                                <option value="$1,000 - $2,500">$1,000 - $2,500</option>
+                                <option value="$2,500+">$2,500+</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">Project Details</label>
+                            <textarea class="review-input" id="contactMsg" placeholder="Describe your project, goals, and any specific requirements..." required style="min-height:100px;"></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary w-full justify-center"><i class="fa-solid fa-paper-plane"></i> Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="py-14 px-6" style="border-top:1px solid var(--border);">
+    <div class="max-w-7xl mx-auto">
+        <div class="grid md:grid-cols-4 gap-10 mb-12">
+            <div class="md:col-span-2">
+                <div class="flex items-center gap-2 mb-4">
+                    <div style="width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#00c98a);display:flex;align-items:center;justify-content:center;">
+                        <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;color:var(--bg);">H</span>
+                    </div>
+                    <span class="logo-text">tripleh<span class="logo-dot">.a</span></span>
+                </div>
+                <p class="text-sm mb-4" style="color:var(--fg-muted);max-width:360px;line-height:1.7;">Premium web development agency crafting high-performance, conversion-focused websites that help businesses grow online.</p>
+                <div class="flex gap-3">
+                    <a href="#" class="w-10 h-10 rounded-lg flex items-center justify-center transition-all hover:scale-110" style="background:var(--bg-card);border:1px solid var(--border);color:var(--fg-muted);" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-lg flex items-center justify-center transition-all hover:scale-110" style="background:var(--bg-card);border:1px solid var(--border);color:var(--fg-muted);" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-lg flex items-center justify-center transition-all hover:scale-110" style="background:var(--bg-card);border:1px solid var(--border);color:var(--fg-muted);" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-lg flex items-center justify-center transition-all hover:scale-110" style="background:var(--bg-card);border:1px solid var(--border);color:var(--fg-muted);" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+                </div>
+            </div>
+            <div>
+                <h4 class="font-bold mb-4 text-sm" style="letter-spacing:1px;text-transform:uppercase;color:var(--accent);">Quick Links</h4>
+                <div class="space-y-3">
+                    <a href="#services" class="block text-sm transition-colors hover:text-[var(--accent)]" style="color:var(--fg-muted);text-decoration:none;">Services</a>
+                    <a href="#portfolio" class="block text-sm transition-colors hover:text-[var(--accent)]" style="color:var(--fg-muted);text-decoration:none;">Portfolio</a>
+                    <a href="#plans" class="block text-sm transition-colors hover:text-[var(--accent)]" style="color:var(--fg-muted);text-decoration:none;">Pricing Plans</a>
+                    <a href="#reviews" class="block text-sm transition-colors hover:text-[var(--accent)]" style="color:var(--fg-muted);text-decoration:none;">Reviews</a>
+                    <a href="#contact" class="block text-sm transition-colors hover:text-[var(--accent)]" style="color:var(--fg-muted);text-decoration:none;">Contact</a>
+                </div>
+            </div>
+            <div>
+                <h4 class="font-bold mb-4 text-sm" style="letter-spacing:1px;text-transform:uppercase;color:var(--accent);">Contact</h4>
+                <div class="space-y-3 text-sm" style="color:var(--fg-muted);">
+                    <p><i class="fa-solid fa-envelope mr-2" style="color:var(--accent);"></i>hammadabbas572@gmail.com</p>
+                    <p><i class="fa-brands fa-whatsapp mr-2" style="color:#25d366;"></i>0301-0710527</p>
+                    <p><i class="fa-solid fa-globe mr-2" style="color:var(--accent);"></i>tripleh.a</p>
+                </div>
+            </div>
+        </div>
+        <div class="pt-8 flex flex-col md:flex-row items-center justify-between gap-4" style="border-top:1px solid var(--border);">
+            <p class="text-sm" style="color:var(--fg-muted);">2025 Triple H. All rights reserved.</p>
+            <p class="text-sm" style="color:var(--fg-muted);">Crafted with <i class="fa-solid fa-heart" style="color:var(--warm);"></i> by tripleh.a</p>
+        </div>
+    </div>
+</footer>
+
+<!-- WhatsApp Float -->
+<a href="https://wa.me/923010710527?text=Hi%20Triple%20H!%20I'm%20interested%20in%20your%20web%20development%20services." target="_blank" class="wa-float" aria-label="Chat on WhatsApp">
+    <i class="fa-brands fa-whatsapp"></i>
+</a>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Three.js -->
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const eps = 0.001;
+
+/* ===== Create a 3D website/laptop model ===== */
+function createLaptop(scale = 1) {
+    const g = new THREE.Group();
+    const s = Math.max(eps, scale);
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1a2030, roughness: 0.4, metalness: 0.6 });
+    const screenMat = new THREE.MeshStandardMaterial({ color: 0x0a1520, roughness: 0.1, metalness: 0.3, emissive: 0x001a10, emissiveIntensity: 0.3 });
+    const accentMat = new THREE.MeshStandardMaterial({ color: 0x00e09e, roughness: 0.2, metalness: 0.5, emissive: 0x00e09e, emissiveIntensity: 0.4 });
+
+    // Base
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.4*s, 0.1*s, 1.6*s), bodyMat);
+    g.add(base);
+
+    // Keyboard area
+    const kb = new THREE.Mesh(new THREE.BoxGeometry(2*s, 0.02*s, 1*s), new THREE.MeshStandardMaterial({color:0x0d1520, roughness:0.6}));
+    kb.position.set(0, 0.06*s, -0.1*s);
+    g.add(kb);
+
+    // Keyboard keys
+    const keyMat = new THREE.MeshStandardMaterial({color:0x1a2a3a, roughness:0.5});
+    for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 12; c++) {
+            const key = new THREE.Mesh(new THREE.BoxGeometry(0.14*s, 0.02*s, 0.14*s), keyMat);
+            key.position.set((c - 5.5) * 0.16*s, 0.08*s, -0.4*s + r * 0.2*s);
+            g.add(key);
+        }
+    }
+
+    // Trackpad
+    const tp = new THREE.Mesh(new THREE.BoxGeometry(0.7*s, 0.01*s, 0.45*s), new THREE.MeshStandardMaterial({color:0x15202d, roughness:0.3, metalness:0.2}));
+    tp.position.set(0, 0.06*s, 0.4*s);
+    g.add(tp);
+
+    // Screen (angled)
+    const screenGroup = new THREE.Group();
+    screenGroup.position.set(0, 0.05*s, -0.8*s);
+    screenGroup.rotation.x = -0.15;
+
+    const screenFrame = new THREE.Mesh(new THREE.BoxGeometry(2.4*s, 1.6*s, 0.06*s), bodyMat);
+    screenGroup.add(screenFrame);
+
+    const screenDisplay = new THREE.Mesh(new THREE.BoxGeometry(2.2*s, 1.4*s, 0.01*s), screenMat);
+    screenDisplay.position.z = 0.035*s;
+    screenGroup.add(screenDisplay);
+
+    // Website content on screen (simulated UI)
+    const uiMat = new THREE.MeshStandardMaterial({ color: 0x00e09e, emissive: 0x00e09e, emissiveIntensity: 0.5 });
+    // Nav bar
+    const navBar = new THREE.Mesh(new THREE.BoxGeometry(2.1*s, 0.1*s, 0.005*s), new THREE.MeshStandardMaterial({color:0x0d2030, emissive:0x001510, emissiveIntensity:0.3}));
+    navBar.position.set(0, 0.55*s, 0.04*s);
+    screenGroup.add(navBar);
+    // Logo dot
+    const logoDot = new THREE.Mesh(new THREE.SphereGeometry(Math.max(eps, 0.03*s), 8, 8), uiMat);
+    logoDot.position.set(-0.9*s, 0.55*s, 0.045*s);
+    screenGroup.add(logoDot);
+    // Hero text lines
+    for (let i = 0; i < 3; i++) {
+        const w = (0.8 - i * 0.2) * s;
+        const line = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05*s, 0.005*s),
+            i === 0 ? uiMat : new THREE.MeshStandardMaterial({color:0x1a3a4a, emissive:0x0a1520, emissiveIntensity:0.2}));
+        line.position.set(-0.1*s, 0.25*s - i * 0.12*s, 0.04*s);
+        screenGroup.add(line);
+    }
+    // CTA button
+    const cta = new THREE.Mesh(new THREE.BoxGeometry(0.5*s, 0.1*s, 0.008*s), uiMat);
+    cta.position.set(-0.3*s, -0.15*s, 0.04*s);
+    screenGroup.add(cta);
+
+    g.add(screenGroup);
+
+    // Accent strip on base
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(2.4*s, 0.015*s, 0.02*s), accentMat);
+    strip.position.set(0, 0.05*s, -0.79*s);
+    g.add(strip);
+
+    return g;
+}
+
+/* ===== Create a phone model ===== */
+function createPhone(scale = 1) {
+    const g = new THREE.Group();
+    const s = Math.max(eps, scale);
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x1a2030, roughness: 0.3, metalness: 0.7 });
+    const screenMat = new THREE.MeshStandardMaterial({ color: 0x0a1520, roughness: 0.1, metalness: 0.3, emissive: 0x001510, emissiveIntensity: 0.3 });
+    const uiMat = new THREE.MeshStandardMaterial({ color: 0x00e09e, emissive: 0x00e09e, emissiveIntensity: 0.5 });
+
+    // Frame
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.7*s, 1.4*s, 0.08*s), frameMat);
+    g.add(frame);
+
+    // Screen
+    const screen = new THREE.Mesh(new THREE.BoxGeometry(0.62*s, 1.3*s, 0.01*s), screenMat);
+    screen.position.z = 0.045*s;
+    g.add(screen);
+
+    // Notch
+    const notch = new THREE.Mesh(new THREE.BoxGeometry(0.2*s, 0.04*s, 0.015*s), frameMat);
+    notch.position.set(0, 0.6*s, 0.05*s);
+    g.add(notch);
+
+    // UI elements
+    const navBar = new THREE.Mesh(new THREE.BoxGeometry(0.58*s, 0.08*s, 0.005*s), new THREE.MeshStandardMaterial({color:0x0d2030, emissive:0x001510, emissiveIntensity:0.3}));
+    navBar.position.set(0, 0.5*s, 0.052*s);
+    g.add(navBar);
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(Math.max(eps, 0.015*s), 8, 8), uiMat);
+    dot.position.set(-0.22*s, 0.5*s, 0.055*s);
+    g.add(dot);
+    for (let i = 0; i < 4; i++) {
+        const w = (0.4 - i * 0.08) * s;
+        const line = new THREE.Mesh(new THREE.BoxGeometry(w, 0.03*s, 0.004*s),
+            i === 0 ? uiMat : new THREE.MeshStandardMaterial({color:0x1a3a4a, emissive:0x0a1520, emissiveIntensity:0.2}));
+        line.position.set(0, 0.25*s - i * 0.1*s, 0.052*s);
+        g.add(line);
+    }
+    const btn = new THREE.Mesh(new THREE.BoxGeometry(0.35*s, 0.07*s, 0.006*s), uiMat);
+    btn.position.set(0, -0.2*s, 0.052*s);
+    g.add(btn);
+
+    return g;
+}
+
+/* ===== Create floating UI card ===== */
+function createUICard(scale = 1, type = 'stats') {
+    const g = new THREE.Group();
+    const s = Math.max(eps, scale);
+    const cardMat = new THREE.MeshStandardMaterial({ color: 0x111a23, roughness: 0.5, metalness: 0.1 });
+    const accentMat = new THREE.MeshStandardMaterial({ color: 0x00e09e, emissive: 0x00e09e, emissiveIntensity: 0.5 });
+    const warmMat = new THREE.MeshStandardMaterial({ color: 0xff6b35, emissive: 0xff6b35, emissiveIntensity: 0.4 });
+    const textMat = new THREE.MeshStandardMaterial({ color: 0x2a3a4a, roughness: 0.5 });
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xe8eff6, emissive: 0xe8eff6, emissiveIntensity: 0.15 });
+
+    const card = new THREE.Mesh(new THREE.BoxGeometry(1.6*s, 1*s, 0.04*s), cardMat);
+    g.add(card);
+
+    // Border accent
+    const border = new THREE.Mesh(new THREE.BoxGeometry(1.6*s, 0.02*s, 0.05*s), accentMat);
+    border.position.set(0, 0.49*s, 0);
+    g.add(border);
+
+    if (type === 'stats') {
+        // Big number
+        const num = new THREE.Mesh(new THREE.BoxGeometry(0.5*s, 0.2*s, 0.01*s), accentMat);
+        num.position.set(-0.3*s, 0.15*s, 0.025*s);
+        g.add(num);
+        // Label
+        const label = new THREE.Mesh(new THREE.BoxGeometry(0.6*s, 0.06*s, 0.01*s), textMat);
+        label.position.set(0.1*s, 0.15*s, 0.025*s);
+        g.add(label);
+        // Bar chart
+        for (let i = 0; i < 5; i++) {
+            const h = (0.1 + Math.random() * 0.2) * s;
+            const bar = new THREE.Mesh(new THREE.BoxGeometry(0.12*s, h, 0.01*s),
+                i % 2 === 0 ? accentMat : warmMat);
+            bar.position.set(-0.4*s + i * 0.2*s, -0.15*s + h / 2, 0.025*s);
+            g.add(bar);
+        }
+    } else if (type === 'chart') {
+        // Pie chart (simplified as circle segments)
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(Math.max(eps, 0.2*s), Math.max(eps, 0.06*s), 8, 16), accentMat);
+        ring.position.set(-0.3*s, 0.05*s, 0.025*s);
+        g.add(ring);
+        const ring2 = new THREE.Mesh(new THREE.TorusGeometry(Math.max(eps, 0.2*s), Math.max(eps, 0.06*s), 8, 16, Math.PI * 0.7), warmMat);
+        ring2.position.set(-0.3*s, 0.05*s, 0.025*s);
+        g.add(ring2);
+        // Legend
+        for (let i = 0; i < 3; i++) {
+            const sq = new THREE.Mesh(new THREE.BoxGeometry(0.06*s, 0.06*s, 0.01*s), i === 0 ? accentMat : i === 1 ? warmMat : textMat);
+            sq.position.set(0.3*s, 0.2*s - i * 0.15*s, 0.025*s);
+            g.add(sq);
+            const lbl = new THREE.Mesh(new THREE.BoxGeometry(0.3*s, 0.04*s, 0.01*s), textMat);
+            lbl.position.set(0.5*s, 0.2*s - i * 0.15*s, 0.025*s);
+            g.add(lbl);
+        }
+    } else {
+        // List items
+        for (let i = 0; i < 4; i++) {
+            const item = new THREE.Mesh(new THREE.BoxGeometry(1.2*s, 0.08*s, 0.005*s), i === 0 ? whiteMat : textMat);
+            item.position.set(0, 0.2*s - i * 0.15*s, 0.025*s);
+            g.add(item);
+        }
+    }
+
+    return g;
+}
+
+/* ===== Particle system ===== */
+function createParticles(count, color, spread) {
+    const pos = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+        pos[i*3] = (Math.random() - 0.5) * spread;
+        pos[i*3+1] = (Math.random() - 0.5) * spread;
+        pos[i*3+2] = (Math.random() - 0.5) * spread;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    return new THREE.Points(geo, new THREE.PointsMaterial({
+        color, size: 0.06, transparent: true, opacity: 0.5,
+        sizeAttenuation: true, blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+}
+
+/* ===== Grid helper (custom) ===== */
+function createGrid(size, divisions) {
+    const g = new THREE.Group();
+    const mat = new THREE.LineBasicMaterial({ color: 0x00e09e, transparent: true, opacity: 0.06 });
+    const half = size / 2;
+    const step = size / divisions;
+    for (let i = 0; i <= divisions; i++) {
+        const offset = -half + i * step;
+        const pts1 = [new THREE.Vector3(offset, 0, -half), new THREE.Vector3(offset, 0, half)];
+        const pts2 = [new THREE.Vector3(-half, 0, offset), new THREE.Vector3(half, 0, offset)];
+        g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts1), mat));
+        g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts2), mat));
+    }
+    return g;
+}
+
+/* ===== HERO SCENE ===== */
+(function() {
+    const canvas = document.getElementById('hero-canvas');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 2, 9);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+
+    scene.add(new THREE.AmbientLight(0x1a3040, 0.6));
+    const dLight = new THREE.DirectionalLight(0xe0fff0, 1.0);
+    dLight.position.set(5, 8, 5);
+    scene.add(dLight);
+    const pLight = new THREE.PointLight(0x00e09e, 2, 20);
+    pLight.position.set(-4, 3, 2);
+    scene.add(pLight);
+    const pLight2 = new THREE.PointLight(0xff6b35, 1, 15);
+    pLight2.position.set(5, -2, -3);
+    scene.add(pLight2);
+
+    // Main laptop
+    const laptop = createLaptop(1.3);
+    laptop.position.set(0, -0.5, 0);
+    laptop.rotation.y = -0.15;
+    scene.add(laptop);
+
+    // Phone floating
+    const phone = createPhone(0.7);
+    phone.position.set(2.5, 1.2, -1);
+    phone.rotation.set(0.2, -0.5, 0.1);
+    scene.add(phone);
+
+    // UI cards floating
+    const card1 = createUICard(0.6, 'stats');
+    card1.position.set(-3, 1.5, -1);
+    card1.rotation.set(0.1, 0.4, -0.05);
+    scene.add(card1);
+
+    const card2 = createUICard(0.55, 'chart');
+    card2.position.set(3, -0.8, -2);
+    card2.rotation.set(-0.15, -0.3, 0.08);
+    scene.add(card2);
+
+    const card3 = createUICard(0.5, 'list');
+    card3.position.set(-2.5, -1.5, 0.5);
+    card3.rotation.set(0.05, 0.2, -0.1);
+    scene.add(card3);
+
+    // Particles
+    const particles = createParticles(250, 0x00e09e, 25);
+    scene.add(particles);
+    const particles2 = createParticles(100, 0xff6b35, 20);
+    scene.add(particles2);
+
+    // Grid
+    const grid = createGrid(30, 30);
+    grid.position.y = -2.5;
+    scene.add(grid);
+
+    let mouseX = 0, mouseY = 0;
+    document.addEventListener('mousemove', e => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+
+    function animate(time) {
+        requestAnimationFrame(animate);
+        const t = time * 0.001;
+        laptop.rotation.y = -0.15 + Math.sin(t * 0.3) * 0.05;
+        laptop.position.y = -0.5 + Math.sin(t * 0.5) * 0.15;
+
+        phone.position.y = 1.2 + Math.sin(t * 0.7 + 1) * 0.2;
+        phone.rotation.y = -0.5 + Math.sin(t * 0.4) * 0.1;
+
+        card1.position.y = 1.5 + Math.sin(t * 0.6 + 2) * 0.15;
+        card2.position.y = -0.8 + Math.sin(t * 0.5 + 3) * 0.12;
+        card3.position.y = -1.5 + Math.sin(t * 0.55 + 4) * 0.1;
+
+        const pp = particles.geometry.attributes.position;
+        for (let i = 0; i < pp.count; i++) {
+            pp.array[i*3+1] += 0.003;
+            if (pp.array[i*3+1] > 12) pp.array[i*3+1] = -12;
+        }
+        pp.needsUpdate = true;
+
+        camera.position.x += (mouseX * 1.2 - camera.position.x) * 0.02;
+        camera.position.y += (2 - mouseY * 0.4 - camera.position.y) * 0.02;
+        camera.lookAt(0, 0, 0);
+
+        renderer.render(scene, camera);
+    }
+    animate(0);
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+})();
+
+/* ===== PORTFOLIO SCENE ===== */
+(function() {
+    const canvas = document.getElementById('portfolio-canvas');
+    const container = document.getElementById('portfolioViewer');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x060a0e, 0.035);
+
+    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / 550, 0.1, 100);
+    camera.position.set(0, 3, 10);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(container.clientWidth, 550);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.6;
+    controls.minDistance = 5;
+    controls.maxDistance = 18;
+    controls.maxPolarAngle = Math.PI / 2.1;
+
+    scene.add(new THREE.AmbientLight(0x1a3040, 0.5));
+    const dLight = new THREE.DirectionalLight(0xe0fff0, 0.8);
+    dLight.position.set(8, 12, 8);
+    scene.add(dLight);
+
+    // Create a circle of laptops + phones
+    const devices = [];
+    for (let i = 0; i < 5; i++) {
+        const angle = (Math.PI * 2 / 5) * i - Math.PI / 2;
+        const r = 4.5;
+        const lp = createLaptop(0.8);
+        lp.position.set(Math.cos(angle) * r, 0, Math.sin(angle) * r);
+        lp.rotation.y = -angle + Math.PI;
+        scene.add(lp);
+        devices.push(lp);
+
+        if (i < 3) {
+            const ph = createPhone(0.45);
+            ph.position.set(Math.cos(angle + 0.3) * (r + 1.2), 0.8, Math.sin(angle + 0.3) * (r + 1.2));
+            ph.rotation.y = -angle;
+            scene.add(ph);
+            devices.push(ph);
+        }
+    }
+
+    // Center: large laptop
+    const mainLp = createLaptop(1.5);
+    mainLp.position.set(0, 0, 0);
+    scene.add(mainLp);
+    devices.push(mainLp);
+
+    // Floating UI cards
+    for (let i = 0; i < 6; i++) {
+        const angle = (Math.PI * 2 / 6) * i;
+        const r = 6.5;
+        const types = ['stats', 'chart', 'list', 'stats', 'chart', 'list'];
+        const card = createUICard(0.45, types[i]);
+        card.position.set(Math.cos(angle) * r, 2 + Math.sin(i * 1.5) * 0.5, Math.sin(angle) * r);
+        card.rotation.y = -angle + Math.PI;
+        scene.add(card);
+        devices.push(card);
+    }
+
+    // Particles
+    scene.add(createParticles(300, 0x00e09e, 20));
+    scene.add(createParticles(150, 0xff6b35, 18));
+
+    // Ground grid
+    const grid = createGrid(25, 25);
+    grid.position.y = -1.2;
+    scene.add(grid);
+
+    // Accent lights
+    const aLight1 = new THREE.PointLight(0x00e09e, 1.5, 12);
+    aLight1.position.set(0, 3, 0);
+    scene.add(aLight1);
+    const aLight2 = new THREE.PointLight(0xff6b35, 1, 10);
+    aLight2.position.set(-4, 2, -4);
+    scene.add(aLight2);
+
+    function animate(time) {
+        requestAnimationFrame(animate);
+        const t = time * 0.001;
+        devices.forEach((d, i) => {
+            if (d === mainLp) return;
+            d.position.y += Math.sin(t * 0.5 + i) * 0.001;
+        });
+        mainLp.position.y = Math.sin(t * 0.3) * 0.1;
+        aLight1.intensity = 1.5 + Math.sin(t * 0.5) * 0.3;
+        controls.update();
+        renderer.render(scene, camera);
+    }
+    animate(0);
+
+    const ro = new ResizeObserver(() => {
+        const w = container.clientWidth;
+        camera.aspect = w / 550;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, 550);
+    });
+    ro.observe(container);
+})();
+
+/* ===== TECH STACK SCENE ===== */
+(function() {
+    const canvas = document.getElementById('tech-canvas');
+    const container = document.getElementById('techViewer');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(50, container.clientWidth / 400, 0.1, 100);
+    camera.position.set(0, 2, 8);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(container.clientWidth, 400);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 1.2;
+    controls.minDistance = 4;
+    controls.maxDistance = 14;
+    controls.enablePan = false;
+
+    scene.add(new THREE.AmbientLight(0x1a3040, 0.6));
+    const dLight = new THREE.DirectionalLight(0xe0fff0, 1.0);
+    dLight.position.set(5, 8, 5);
+    scene.add(dLight);
+    const pLight = new THREE.PointLight(0x00e09e, 2, 15);
+    pLight.position.set(0, 0, 0);
+    scene.add(pLight);
+
+    // Orbiting tech cubes
+    const techItems = [];
+    const techColors = [0x00e09e, 0xff6b35, 0x3b82f6, 0xf59e0b, 0x8b5cf6, 0xec4899, 0x06b6d4, 0x84cc16, 0xf43f5e, 0x14b8a6, 0xa855f7, 0x0ea5e9];
+
+    for (let i = 0; i < 12; i++) {
+        const angle = (Math.PI * 2 / 12) * i;
+        const r = 3 + (i % 3) * 0.5;
+        const y = (Math.sin(i * 1.2) * 1.2);
+
+        const group = new THREE.Group();
+
+        // Main cube (rounded via box)
+        const cube = new THREE.Mesh(
+            new THREE.BoxGeometry(0.7, 0.7, 0.7),
+            new THREE.MeshStandardMaterial({
+                color: techColors[i],
+                roughness: 0.3,
+                metalness: 0.5,
+                emissive: techColors[i],
+                emissiveIntensity: 0.15
+            })
+        );
+        group.add(cube);
+
+        // Wireframe overlay
+        const wire = new THREE.LineSegments(
+            new THREE.EdgesGeometry(new THREE.BoxGeometry(0.72, 0.72, 0.72)),
+            new THREE.LineBasicMaterial({ color: techColors[i], transparent: true, opacity: 0.5 })
+        );
+        group.add(wire);
+
+        // Inner glow sphere
+        const glow = new THREE.Mesh(
+            new THREE.SphereGeometry(Math.max(eps, 0.15), 12, 12),
+            new THREE.MeshBasicMaterial({ color: techColors[i], transparent: true, opacity: 0.3 })
+        );
+        group.add(glow);
+
+        group.position.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
+        group.userData = { angle, r, y, speed: 0.15 + (i % 4) * 0.05, phase: i * 0.5 };
+        scene.add(group);
+        techItems.push(group);
+    }
+
+    // Center element
+    const centerGroup = new THREE.Group();
+    const centerCube = new THREE.Mesh(
+        new THREE.BoxGeometry(1.2, 1.2, 1.2),
+        new THREE.MeshStandardMaterial({ color: 0x00e09e, roughness: 0.2, metalness: 0.7, emissive: 0x00e09e, emissiveIntensity: 0.3 })
+    );
+    centerGroup.add(centerCube);
+    const centerWire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(1.22, 1.22, 1.22)),
+        new THREE.LineBasicMaterial({ color: 0x00e09e, transparent: true, opacity: 0.8 })
+    );
+    centerGroup.add(centerWire);
+    scene.add(centerGroup);
+
+    scene.add(createParticles(200, 0x00e09e, 15));
+
+    function animate(time) {
+        requestAnimationFrame(animate);
+        const t = time * 0.001;
+
+        techItems.forEach(item => {
+            const a = item.userData.angle + t * item.userData.speed;
+            item.position.x = Math.cos(a) * item.userData.r;
+            item.position.z = Math.sin(a) * item.userData.r;
+            item.position.y = item.userData.y + Math.sin(t * 0.5 + item.userData.phase) * 0.3;
+            item.rotation.x = t * 0.3;
+            item.rotation.y = t * 0.5;
+        });
+
+        centerGroup.rotation.x = t * 0.2;
+        centerGroup.rotation.y = t * 0.3;
+        centerCube.scale.setScalar(1 + Math.sin(t * 0.8) * 0.05);
+
+        pLight.intensity = 2 + Math.sin(t * 0.4) * 0.5;
+
+        controls.update();
+        renderer.render(scene, camera);
+    }
+    animate(0);
+
+    const ro = new ResizeObserver(() => {
+        const w = container.clientWidth;
+        camera.aspect = w / 400;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, 400);
+    });
+    ro.observe(container);
+})();
+
+</script>
+
+<script>
+/* ===== UI LOGIC ===== */
+
+// Mobile menu
+function toggleMobile() {
+    document.getElementById('mobileMenu').classList.toggle('open');
+}
+
+// Toast
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerHTML = '<i class="fa-solid fa-check-circle mr-2" style="color:var(--accent);"></i>' + msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+// Nav scroll
+const nav = document.getElementById('mainNav');
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.desktop-nav .nav-link');
+window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 50);
+    let current = '';
+    sections.forEach(s => {
+        if (window.scrollY >= s.offsetTop - 120) current = s.getAttribute('id');
+    });
+    navLinks.forEach(l => {
+        l.classList.remove('active');
+        if (l.getAttribute('href') === '#' + current) l.classList.add('active');
+    });
+});
+
+// Scroll reveal
+const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+// Counter animation
+const counterObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+        if (e.isIntersecting && !e.target.dataset.counted) {
+            e.target.dataset.counted = 'true';
+            const target = parseInt(e.target.dataset.target);
+            const duration = 2000;
+            const start = performance.now();
+            function update(now) {
+                const p = Math.min((now - start) / duration, 1);
+                const eased = 1 - Math.pow(1 - p, 3);
+                const suffix = target >= 100 ? '+' : target === 98 ? '%' : '/7';
+                e.target.textContent = Math.round(target * eased).toLocaleString() + suffix;
+                if (p < 1) requestAnimationFrame(update);
+            }
+            requestAnimationFrame(update);
+        }
+    });
+}, { threshold: 0.5 });
+document.querySelectorAll('.stat-num[data-target]').forEach(el => counterObs.observe(el));
+
+// Star rating interaction
+let currentRating = 0;
+document.querySelectorAll('#starRating i').forEach(star => {
+    star.addEventListener('click', function() {
+        currentRating = parseInt(this.dataset.val);
+        document.getElementById('ratingValue').value = currentRating;
+        document.querySelectorAll('#starRating i').forEach((s, i) => {
+            s.className = i < currentRating ? 'fa-solid fa-star active' : 'fa-regular fa-star';
+        });
+    });
+    star.addEventListener('mouseenter', function() {
+        const val = parseInt(this.dataset.val);
+        document.querySelectorAll('#starRating i').forEach((s, i) => {
+            s.className = i < val ? 'fa-solid fa-star active' : 'fa-regular fa-star';
+        });
+    });
+});
+document.getElementById('starRating').addEventListener('mouseleave', function() {
+    document.querySelectorAll('#starRating i').forEach((s, i) => {
+        s.className = i < currentRating ? 'fa-solid fa-star active' : 'fa-regular fa-star';
+    });
+});
+
+// Review data
+const reviewsData = [
+    { name: 'Sarah Mitchell', rating: 5, text: 'Triple H completely transformed our online presence. Our new website loads in under 2 seconds and lead generation jumped 65% in the first month.', date: '2 weeks ago' },
+    { name: 'James Rodriguez', rating: 5, text: 'We needed a complex booking system. Triple H delivered a flawless solution that handles 500+ bookings daily without a hitch.', date: '1 month ago' },
+    { name: 'Aisha Khan', rating: 5, text: 'The attention to detail is insane. Every animation, every hover state is polished. Our website feels like a premium product now.', date: '1 month ago' },
+    { name: 'Daniel Chen', rating: 4.5, text: 'Working with Triple H was seamless. They understood our vision immediately and delivered ahead of schedule. Outstanding support.', date: '2 months ago' },
+    { name: 'Rachel Foster', rating: 5, text: 'We went from a slow WordPress site to a blazing-fast Next.js app. Google rankings improved dramatically. Best investment ever.', date: '3 months ago' },
+    { name: 'Marcus Webb', rating: 5, text: 'Built our entire e-commerce platform from scratch. Sales exceeded projections by 30% in quarter one. Incredible work.', date: '3 months ago' }
+];
+
+function renderStars(rating) {
+    let html = '';
+    const full = Math.floor(rating);
+    const half = rating % 1 >= 0.5;
+    for (let i = 0; i < full; i++) html += '<i class="fa-solid fa-star"></i>';
+    if (half) html += '<i class="fa-solid fa-star-half-stroke"></i>';
+    const remaining = 5 - full - (half ? 1 : 0);
+    for (let i = 0; i < remaining; i++) html += '<i class="fa-regular fa-star"></i>';
+    return html;
+}
+
+function renderReviews() {
+    const list = document.getElementById('reviewsList');
+    list.innerHTML = reviewsData.map(r => `
+        <div class="p-5 rounded-2xl" style="background:var(--bg-card);border:1px solid var(--border);">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-3">
+                    <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#00c98a);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:var(--bg);">${r.name.charAt(0)}</div>
+                    <div><p class="font-semibold text-sm">${r.name}</p><p class="text-xs" style="color:var(--fg-muted);">${r.date}</p></div>
+                </div>
+                <div class="stars text-xs">${renderStars(r.rating)}</div>
+            </div>
+            <p class="text-sm" style="color:var(--fg-muted);line-height:1.7;">${r.text}</p>
+        </div>
+    `).join('');
+    // Update average
+    const avg = reviewsData.reduce((a, r) => a + r.rating, 0) / reviewsData.length;
+    document.getElementById('avgRating').textContent = avg.toFixed(1);
+    document.getElementById('avgStars').innerHTML = renderStars(avg);
+    document.getElementById('totalReviews').textContent = reviewsData.length + ' reviews';
+}
+renderReviews();
+
+function updateAverage() {
+    const avg = reviewsData.reduce((a, r) => a + r.rating, 0) / reviewsData.length;
+    document.getElementById('avgRating').textContent = avg.toFixed(1);
+    document.getElementById('avgStars').innerHTML = renderStars(avg);
+    document.getElementById('totalReviews').textContent = reviewsData.length + ' reviews';
+}
+
+// Submit review
+function submitReview(e) {
+    e.preventDefault();
+    const name = document.getElementById('reviewName').value.trim();
+    const text = document.getElementById('reviewText').value.trim();
+    const rating = parseInt(document.getElementById('ratingValue').value);
+
+    if (!name || !text) { showToast('Please fill in your name and review.'); return; }
+    if (rating < 1) { showToast('Please select a star rating.'); return; }
+
+    reviewsData.unshift({ name, rating, text, date: 'Just now' });
+    renderReviews();
+    updateAverage();
+
+    document.getElementById('reviewForm').reset();
+    currentRating = 0;
+    document.querySelectorAll('#starRating i').forEach(s => s.className = 'fa-regular fa-star');
+    document.getElementById('ratingValue').value = 0;
+
+    showToast('Thank you for your review! It has been published.');
+    document.getElementById('reviewsList').scrollTop = 0;
+}
+
+// Submit contact
+function submitContact(e) {
+    e.preventDefault();
+    const name = document.getElementById('contactName').value.trim();
+    const email = document.getElementById('contactEmail').value.trim();
+    const msg = document.getElementById('contactMsg').value.trim();
+
+    if (!name || !email || !msg) { showToast('Please fill in all required fields.'); return; }
+
+    // Build WhatsApp message
+    const budget = document.getElementById('contactBudget').value || 'Not specified';
+    const phone = document.getElementById('contactPhone').value || 'Not provided';
+    const waMsg = encodeURIComponent(
+        `Hi Triple H!\n\nName: ${name}\nPhone: ${phone}\nEmail: ${email}\nBudget: ${budget}\n\nProject Details:\n${msg}`
+    );
+    window.open(`https://wa.me/923010710527?text=${waMsg}`, '_blank');
+
+    document.getElementById('contactForm').reset();
+    showToast('Redirecting to WhatsApp with your message...');
+}
+</script>
+
+</body>
+</html>
